@@ -1,8 +1,9 @@
 package com.github.izhangzhihao.rainbow.brackets.lite.indents
 
 import com.github.izhangzhihao.rainbow.brackets.lite.RainbowInfo
-import com.github.izhangzhihao.rainbow.brackets.lite.util.*
-import com.intellij.openapi.editor.Document
+import com.github.izhangzhihao.rainbow.brackets.lite.indents.provider.IndentGuideProvider
+import com.github.izhangzhihao.rainbow.brackets.lite.util.alphaBlend
+import com.intellij.lang.LanguageExtension
 import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.editor.SoftWrap
 import com.intellij.openapi.editor.ex.EditorEx
@@ -11,15 +12,8 @@ import com.intellij.openapi.editor.impl.view.EditorPainter
 import com.intellij.openapi.editor.impl.view.VisualLinesIterator
 import com.intellij.openapi.editor.markup.CustomHighlighterRenderer
 import com.intellij.openapi.editor.markup.RangeHighlighter
-import com.intellij.openapi.util.Condition
-import com.intellij.psi.PsiElement
-import com.intellij.psi.PsiManager
-import com.intellij.psi.util.PsiTreeUtil
-import com.intellij.psi.xml.XmlFile
-import com.intellij.psi.xml.XmlTag
-import com.intellij.psi.xml.XmlToken
-import com.intellij.psi.xml.XmlTokenType
 import com.intellij.openapi.util.TextRange
+import com.intellij.psi.PsiManager
 import com.intellij.ui.paint.LinePainter2D
 import com.intellij.util.text.CharArrayUtil
 import java.awt.Graphics
@@ -145,115 +139,26 @@ class RainbowIndentGuideRenderer(val rangesWithRainbowInfo: MutableMap<TextRange
     }
 
     companion object {
-        private val XML_TAG_PARENT_CONDITION = Condition<PsiElement> { it is XmlTag }
-        private val XML_END_TAG_START_CONDITION: (PsiElement) -> Boolean = { element ->
-            element is XmlToken && element.tokenType == XmlTokenType.XML_END_TAG_START
-        }
-        private val XML_TAG_END_CONDITION: (PsiElement) -> Boolean = { element ->
-            element is XmlToken && element.tokenType == XmlTokenType.XML_TAG_END
-        }
+        private val providers = LanguageExtension<IndentGuideProvider>("izhangzhihao.rainbow.brackets.lite.indentGuideProvider")
 
         fun getRainbowInfo(editor: EditorEx, textRange: TextRange): RainbowInfo? {
             val virtualFile = editor.virtualFile?.takeIf { it.isValid } ?: return null
             val document = editor.document
             val project = editor.project ?: return null
             val psiFile = PsiManager.getInstance(project).findFile(virtualFile) ?: return null
-            var element = try {
+
+            providers.forLanguage(psiFile.language)?.let {
+                return it.getRainbowInfo(psiFile, document, textRange)
+            }
+
+            val targetElement = try {
                 psiFile.findElementAt(textRange.endOffset)?.parent ?: return null
-            } catch (e: Throwable) {
+            } catch (_: Throwable) {
                 return null
             }
 
-            var rainbowInfo = RainbowInfo.RAINBOW_INFO_KEY[element]
-            if (rainbowInfo == null && psiFile is XmlFile && element !is XmlTag) {
-                element = PsiTreeUtil.findFirstParent(element, true, XML_TAG_PARENT_CONDITION) ?: return null
-                rainbowInfo = RainbowInfo.RAINBOW_INFO_KEY[element] ?: return null
-            }
-
-            if (!element.isValid || !checkBoundary(document, element, textRange)) {
-                return null
-            }
-
-            return rainbowInfo
+            val provider = providers.forLanguage(targetElement.language) ?: IndentGuideProvider.DEFAULT
+            return provider.getRainbowInfo(psiFile, document, textRange, targetElement)
         }
-
-        /***
-         * introduced from https://github.com/izhangzhihao/intellij-rainbow-brackets/commit/d9d40e6910e9c15fbdcba12280df18019ea170b5
-         */
-        private fun checkBoundary(document: Document, element: PsiElement, textRange: TextRange): Boolean {
-            val elementStartLine = document.lineNumber(element.startOffset) ?: return false
-            val highlighterStartLine = document.lineNumber(textRange.startOffset) ?: return false
-
-            var xmlStartTagEndLine: Int? = null
-            var xmlEndTagStartLine: Int? = null
-
-            val isValidStartBoundary = if (element is XmlTag) {
-                /*
-                 *     <tag                  // [*] element & highlighter start line
-                 *     | <- vertical indent
-                 *     >                     // [*] highlighter start/end line, start tag end line
-                 *     | <- vertical indent
-                 *     </tag                 // [*] highlighter start/end line, end tag start line
-                 *     | <- vertical indent
-                 *     >                     // [ ] element/highlighter end line
-                 */
-                xmlStartTagEndLine = element.getStartTagEndLineNumber(document)
-                xmlEndTagStartLine = element.getEndTagStartLineNumber(document)
-
-                highlighterStartLine == elementStartLine ||
-                        highlighterStartLine == xmlStartTagEndLine ||
-                        highlighterStartLine == xmlEndTagStartLine
-            } else {
-                /*
-                 * Element start line > Highlighter start line:
-                 *     function foo(arg1,   // highlighter start line
-                 *     |            arg2) { // element start line
-                 *     | <- vertical indent
-                 *     }                    // element & highlighter end line
-                 */
-                elementStartLine >= highlighterStartLine
-            }
-            if (!isValidStartBoundary) {
-                return false
-            }
-
-            val elementEndLine = document.lineNumber(element.endOffset) ?: return false
-            val highlighterEndLine = document.lineNumber(textRange.endOffset) ?: return false
-            val isValidEndBoundary = if (element is XmlTag) {
-                /*
-                 *     <tag                  // [ ] element & highlighter start line
-                 *     | <- vertical indent
-                 *     >                     // [*] highlighter start/end line, start tag end line
-                 *     | <- vertical indent
-                 *     </tag                 // [*] highlighter start/end line, end tag start line
-                 *     | <- vertical indent
-                 *     >                     // [*] element/highlighter end line
-                 */
-                highlighterEndLine == elementEndLine ||
-                        highlighterEndLine == xmlStartTagEndLine ||
-                        highlighterEndLine == xmlEndTagStartLine
-            } else {
-                /*
-                 * Element end line != Highlighter end line:
-                 *     function foo() {     // element & highlighter start line
-                 *     | <- vertical indent
-                 *   var bar = "bar";       // highlighter end line
-                 *     }                    // element end line
-                 */
-                elementEndLine == highlighterEndLine
-            }
-            if (!isValidEndBoundary) {
-                return false
-            }
-
-            return true
-        }
-
-        private fun XmlTag.getStartTagEndLineNumber(document: Document): Int? =
-            firstChild?.findNextSibling(XML_TAG_END_CONDITION)?.let { document.lineNumber(it.startOffset) }
-
-        private fun XmlTag.getEndTagStartLineNumber(document: Document): Int? =
-            lastChild?.findPrevSibling(XML_END_TAG_START_CONDITION)?.let { document.lineNumber(it.startOffset) }
-
     }
 }

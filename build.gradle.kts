@@ -1,4 +1,5 @@
-import org.jetbrains.intellij.tasks.RunPluginVerifierTask.FailureLevel.*
+import org.jetbrains.intellij.platform.gradle.TestFrameworkType
+import org.jetbrains.intellij.platform.gradle.tasks.VerifyPluginTask
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 val name: String by project
@@ -20,40 +21,27 @@ plugins {
 repositories {
     mavenLocal()
     mavenCentral()
-    maven(url = "https://maven-central.storage-download.googleapis.com/repos/central/data/")
-    maven(url = "https://maven.aliyun.com/nexus/content/groups/public/")
-    maven(url = "https://www.jetbrains.com/intellij-repository/releases")
-    maven(url = "https://www.jetbrains.com/intellij-repository/snapshots")
+    intellijPlatform {
+        defaultRepositories()
+    }
 }
 
-intellij {
-    pluginName.set("intellij-rainbow-brackets-lite")
+intellijPlatform {
+    pluginConfiguration {
+        name = "intellij-rainbow-brackets-lite"
+    }
 
-    version.set(ideaVersion)
-    updateSinceUntilBuild.set(false)
+    publishing {
+        token = System.getenv("token")
+        channels = publishChannels.split(",").map { it.trim() }
+    }
 
-    plugins.set(
-        listOf(
-            "java",
-            "java-i18n",
-            "JavaScript",
-            "DatabaseTools",
-            "com.intellij.css",
-            "platform-images",
-            "Groovy",
-            "properties",
-            "yaml",
-            "org.jetbrains.kotlin:223-$kotlinVersion-release-380-IJ8836.35",
-            "org.intellij.scala:2022.3.20",
-            "Dart:223.8950",
-            "org.jetbrains.plugins.ruby:223.8836.39",
-            "com.jetbrains.php:223.8836.42",
-            "com.jetbrains.sh:223.7571.125",
-            "com.jetbrains.plugins.jade:223.7571.117",
-            "org.jetbrains.plugins.go-template:223.7571.203",
-            "Pythonid:223.8836.41",
-        )
-    )
+    pluginVerification {
+        failureLevel = listOf(VerifyPluginTask.FailureLevel.COMPATIBILITY_PROBLEMS)
+        ides {
+            recommended()
+        }
+    }
 }
 
 tasks {
@@ -63,16 +51,6 @@ tasks {
             "-Xms512m",
             "-Xmx2048m",
         )
-    }
-
-    publishPlugin {
-        token.set(System.getenv("token"))
-        channels.set(publishChannels.split(",").map { it.trim() }.toList())
-    }
-
-    runPluginVerifier {
-        ideVersions.set(pluginVerifierIdeVersions.split(",").map { it.trim() }.toList())
-        failureLevel.set(listOf(COMPATIBILITY_PROBLEMS))
     }
 
     testlogger {
@@ -85,11 +63,43 @@ tasks {
 }
 
 dependencies {
-    //implementation("org.eclipse.mylyn.github:org.eclipse.egit.github.core:5.11.0.202103091610-r") {
-    //    exclude("gson")
-    //}
+    intellijPlatform {
+        create("IU", ideaVersion.removePrefix("IU-")) {
+            useInstaller = false
+        }
+
+        bundledPlugins(
+            "com.intellij.java",
+            "com.intellij.java-i18n",
+            "JavaScript",
+            "com.intellij.database",
+            "com.intellij.css",
+            "com.intellij.platform.images",
+            "org.intellij.groovy",
+            "com.intellij.properties",
+            "org.jetbrains.plugins.yaml",
+            "org.jetbrains.kotlin",
+        )
+
+        plugins(
+            "org.intellij.scala:2022.3.20",
+            "Dart:223.8950",
+            "org.jetbrains.plugins.ruby:223.8836.39",
+            "com.jetbrains.php:223.8836.42",
+            "com.jetbrains.sh:223.7571.125",
+            "com.jetbrains.plugins.jade:223.7571.117",
+            "org.jetbrains.plugins.go-template:223.7571.203",
+            "Pythonid:223.8836.41",
+            "com.tang:1.3.8-IDEA223",
+        )
+
+        testFramework(TestFrameworkType.Platform)
+        testFramework(TestFrameworkType.Plugin.Java)
+    }
+
     compileOnly(fileTree("libs"))
     testImplementation("io.kotest:kotest-assertions-core:5.5.0")
+    testImplementation("junit:junit:4.13.2")
 }
 
 java {

@@ -1,0 +1,11 @@
+<idea-plugin>
+    <extensions defaultExtensionNs="com.intellij">
+        <highlightVisitor implementation="com.github.izhangzhihao.rainbow.brackets.lite.visitor.EmmyLuaRainbowVisitor"/>
+    </extensions>
+    <extensions defaultExtensionNs="izhangzhihao.rainbow.brackets.lite">
+        <bracePairProvider language="Lua"
+                           implementationClass="com.github.izhangzhihao.rainbow.brackets.provider.EmmyLuaBracePairProvider"/>
+        <indentGuideProvider language="Lua"
+                             implementationClass="com.github.izhangzhihao.rainbow.brackets.lite.indents.provider.LuaIndentGuideProvider"/>
+    </extensions>
+</idea-plugin>
