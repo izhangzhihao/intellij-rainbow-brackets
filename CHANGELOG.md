@@ -171,21 +171,21 @@ Please check the latest screenshots [here](https://github.com/izhangzhihao/intel
 <p>2026.2.3</p>
         <ul>
             <li>Fix: Resolve unresolved org.jdesktop.swingx class in the options panel.</li>
-            <li>Fix: Avoid PluginDetailsService lookup during class initialization. #2901</li>
+            <li>Fix: Avoid PluginDetailsService lookup during class initialization. <a href="https://github.com/izhangzhihao/intellij-rainbow-brackets/issues/2901">#2901</a></li>
         </ul>
         <br/>
 
 <p>2026.2.2</p>
         <ul>
-            <li>Fix: Indent guidelines not working with Python dictionary brackets. #2899</li>
+            <li>Fix: Indent guidelines not working with Python dictionary brackets. <a href="https://github.com/izhangzhihao/intellij-rainbow-brackets/issues/2899">#2899</a></li>
             <li>Compatibility: Supports IntelliJ Platform 2026.3.</li>
         </ul>
         <br/>
 
 <p>2026.2.1</p>
         <ul>
-            <li>[premium] Feat: Add Rainbow Brackets and Rainbow Variables support for the Odin language. #2894</li>
-            <li>Fix: Use PsiVersioningService.freezePsiVersion for PSI access during editor painting to avoid read-lock errors in IntelliJ Platform 2026.3. #2895 #2896</li>
+            <li>[premium] Feat: Add Rainbow Brackets and Rainbow Variables support for the Odin language. <a href="https://github.com/izhangzhihao/intellij-rainbow-brackets/issues/2894">#2894</a></li>
+            <li>Fix: Use PsiVersioningService.freezePsiVersion for PSI access during editor painting to avoid read-lock errors in IntelliJ Platform 2026.3. <a href="https://github.com/izhangzhihao/intellij-rainbow-brackets/issues/2895">#2895</a> <a href="https://github.com/izhangzhihao/intellij-rainbow-brackets/issues/2896">#2896</a></li>
             <li>Compatibility: Target IntelliJ Platform 2026.2.1 and Java 25; minimum compatible build is 262.7132.</li>
         </ul>
         <br/>
