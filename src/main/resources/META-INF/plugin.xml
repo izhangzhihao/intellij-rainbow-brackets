@@ -72,11 +72,17 @@
     <depends optional="true" config-file="php-brackets.xml">com.jetbrains.php</depends>
     <depends optional="true" config-file="go-template-brackets.xml">org.jetbrains.plugins.go-template</depends>
     <depends optional="true" config-file="jade-rainbow-visitor.xml">com.jetbrains.plugins.jade</depends>
+    <depends optional="true" config-file="emmylua-brackets.xml">com.tang</depends>
+    <depends optional="true" config-file="jb-lua-brackets.xml">com.intellij.lua</depends>
 
     <extensionPoints>
         <extensionPoint name="bracePairProvider" beanClass="com.intellij.lang.LanguageExtensionPoint" dynamic="true">
             <with attribute="implementationClass"
                   implements="com.github.izhangzhihao.rainbow.brackets.provider.BracePairProvider"/>
+        </extensionPoint>
+        <extensionPoint name="indentGuideProvider" beanClass="com.intellij.lang.LanguageExtensionPoint" dynamic="true">
+            <with attribute="implementationClass"
+                  implements="com.github.izhangzhihao.rainbow.brackets.lite.indents.provider.IndentGuideProvider"/>
         </extensionPoint>
     </extensionPoints>
 
@@ -98,6 +104,10 @@
         <editorNotificationProvider implementation="com.github.izhangzhihao.rainbow.brackets.lite.RainbowifyBanner"/>
         <editorNotificationProvider implementation="com.github.izhangzhihao.rainbow.brackets.lite.LiteBanner"/>
         <notificationGroup id="Rainbow Brackets Lite Notification Group" displayType="STICKY_BALLOON"/>
+    </extensions>
+    <extensions defaultExtensionNs="izhangzhihao.rainbow.brackets.lite">
+        <indentGuideProvider language="XML"
+                             implementationClass="com.github.izhangzhihao.rainbow.brackets.lite.indents.provider.XmlIndentGuideProvider"/>
     </extensions>
 
     <actions>
