@@ -168,6 +168,35 @@ Please check the latest screenshots [here](https://github.com/izhangzhihao/intel
 
 ## Change log
 
+<p>2026.2.3</p>
+        <ul>
+            <li>Fix: Resolve unresolved org.jdesktop.swingx class in the options panel.</li>
+            <li>Fix: Avoid PluginDetailsService lookup during class initialization. #2901</li>
+        </ul>
+        <br/>
+
+<p>2026.2.2</p>
+        <ul>
+            <li>Fix: Indent guidelines not working with Python dictionary brackets. #2899</li>
+            <li>Compatibility: Supports IntelliJ Platform 2026.3.</li>
+        </ul>
+        <br/>
+
+<p>2026.2.1</p>
+        <ul>
+            <li>[premium] Feat: Add Rainbow Brackets and Rainbow Variables support for the Odin language. #2894</li>
+            <li>Fix: Use PsiVersioningService.freezePsiVersion for PSI access during editor painting to avoid read-lock errors in IntelliJ Platform 2026.3. #2895 #2896</li>
+            <li>Compatibility: Target IntelliJ Platform 2026.2.1 and Java 25; minimum compatible build is 262.7132.</li>
+        </ul>
+        <br/>
+
+<p>2026.2.0</p>
+        <ul>
+            <li>Target version updated to 2025.3 and Java 21. This update requires a newer IDE version.</li>
+            <li>Feat: Experimental support for Remote Development/JetBrains Client. Please note that this feature is not included in the current build and must be manually installed by following this guide. We are looking for feedback during the beta phase. Given the significant nature of these changes, a stable version will not be released in the short term to ensure we have gathered sufficient user input.</li>
+        </ul>
+        <br/>
+
 <p>2025.3.11</p>
         <ul>
             <li>[premium] Feat: Support Haskell via the Haskell LSP plugin</li>
