@@ -193,7 +193,7 @@ Please check the latest screenshots [here](https://github.com/izhangzhihao/intel
 <p>2026.2.0</p>
         <ul>
             <li>Target version updated to 2025.3 and Java 21. This update requires a newer IDE version.</li>
-            <li>Feat: Experimental support for Remote Development/JetBrains Client. Please note that this feature is not included in the current build and must be manually installed by following this guide. We are looking for feedback during the beta phase. Given the significant nature of these changes, a stable version will not be released in the short term to ensure we have gathered sufficient user input.</li>
+            <li>Feat: Experimental support for Remote Development/JetBrains Client. Please note that this feature is not included in the current build and must be manually installed by following <a href="https://github.com/izhangzhihao/intellij-rainbow-brackets/discussions/2888">this guide</a>. We are looking for feedback during the beta phase. Given the significant nature of these changes, a stable version will not be released in the short term to ensure we have gathered sufficient user input.</li>
         </ul>
         <br/>
 
